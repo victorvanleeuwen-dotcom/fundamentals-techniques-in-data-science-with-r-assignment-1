@@ -71,6 +71,12 @@ ggplot(ESS, aes(x = alcwk, y = BMI)) +
 
 cor.test(ESS$alcwk, ESS$BMI)	
 
+# Scatterplots and correlation of the continuous predictors
+ggplot(ESS, aes(x = dosprt, y = alcwk)) +
+	geom_jitter()
+
+cor.test(ESS$dosprt, ESS$alcwk)
+
 # boxplot and group means for cgtsmk
 ggplot(ESS, aes(x = cgtsmok, y = BMI)) +
 	geom_boxplot()
