@@ -2,13 +2,15 @@ library(dplyr)
 library(haven)
 library(psych)
 library(Hmisc)
+library(ggplot2)
 
-dataDir <- "data"
+dataDir <- "Data"
 outDir  <- "output"
 figDir  <- "figures"
 
 ESS <- here::here(dataDir, "ESS11e04_2.csv") |>
-	read.csv()
+	read.csv() |>
+	filter(cntry == "NL")
 
 ## continuous predictors
 # how many grams of alcohol on a weekday and in the weekend
@@ -39,7 +41,7 @@ ESS <- mutate(ESS,
 							ESS, cgtsmok = factor(cgtsmok, levels = c(6, 5, 4, 3, 2, 1), labels = c("i have never smoked", "I have only smoked a few times", "I don’t smoke now but I used to", "I smoke but not every day", "I smoke daily, 9 or fewer cigarettes", " smoke daily, 10 or more cigarettes")))
 
 
-## continuous otcome variable Bmi
+## continuous outcome variable Bmi
 # height in cm
 describe(ESS$height)
 table(ESS$height)
@@ -56,3 +58,32 @@ ESS <- mutate(ESS, weighta = if_else(weighta %in% c(777, 888, 999), NA_real_, we
 ESS <- mutate(ESS, BMI = weighta/(height^2))
 describe(ESS$BMI)
 table(ESS$BMI)
+
+# Scatterplots and correlation tests for dosprt
+ggplot(ESS, aes(x = dosprt, y = BMI)) +
+	geom_jitter()
+
+cor.test(ESS$dosprt, ESS$BMI)
+
+# Scatterplots and correlation tests for alcwk
+ggplot(ESS, aes(x = alcwk, y = BMI)) +
+	geom_point()
+
+cor.test(ESS$alcwk, ESS$BMI)	
+
+# boxplot and group means for cgtsmk
+ggplot(ESS, aes(x = cgtsmok, y = BMI)) +
+	geom_boxplot()
+
+
+
+# starting with simple linear regression
+BMI_model1 <- lm(formula = BMI ~ alcwk, data = ESS)
+summary(BMI_model1)
+
+BMI_model2 <- lm(formula = BMI ~ dosprt, data = ESS)
+summary(BMI_model2)
+
+BMI_model3 <- lm(formula = BMI ~ cgtsmok, data = ESS)
+summary(BMI_model3)
+
