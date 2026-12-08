@@ -1,28 +1,30 @@
 library(dplyr)
 library(haven)
 library(psych)
-library(Hmisc)
 library(ggplot2)
+library(broom)
+library(knitr)
 
-dataDir <- "Data"
+dataDir <- "data"
 outDir  <- "output"
 figDir  <- "figures"
 
 ESS <- here::here(dataDir, "ESS11e04_2.csv") |>
 	read.csv() |>
-	filter(cntry == "NL")
+  filter(cntry == "NL")
 
 ## continuous predictors
 # how many grams of alcohol on a weekday and in the weekend
 describe(ESS$alcwkdy)
 summary(ESS$alcwkdy)
 table(ESS$alcwkdy)
-ESS <- mutate(ESS, alcwkdy = if_else(alcwkdy %in% c(6666, 7777, 8888, 9999), NA_real_, alcwkdy))
-
+ESS <- mutate(ESS,
+  alcwkdy = if_else(alcwkdy == 6666, 0, if_else(alcwkdy %in% c(7777, 8888, 9999), NA_real_, alcwkdy)),
+  alcwknd = if_else(alcwknd == 6666, 0, if_else(alcwknd %in% c(7777, 8888, 9999), NA_real_, alcwknd))
+)
 describe(ESS$alcwknd)
 summary(ESS$alcwknd)
 table(ESS$alcwknd)
-ESS <- mutate(ESS, alcwknd = if_else(alcwknd %in% c(6666, 7777, 8888, 9999), NA_real_, alcwknd))
 
 ESS <- mutate(ESS, alcwk = alcwkdy + alcwknd)
 describe(ESS$alcwk)
@@ -38,10 +40,10 @@ describe(ESS$cgtsmok)
 table(ESS$cgtsmok)
 ESS <- mutate(ESS,
 							cgtsmok = if_else(cgtsmok %in% c(7, 8, 9), NA_real_, cgtsmok),
-							ESS, cgtsmok = factor(cgtsmok, levels = c(6, 5, 4, 3, 2, 1), labels = c("i have never smoked", "I have only smoked a few times", "I don’t smoke now but I used to", "I smoke but not every day", "I smoke daily, 9 or fewer cigarettes", " smoke daily, 10 or more cigarettes")))
+							 cgtsmok = factor(cgtsmok, levels = c(6, 5, 4, 3, 2, 1), labels = c("i have never smoked", "I have only smoked a few times", "I don’t smoke now but I used to", "I smoke but not every day", "I smoke daily, 9 or fewer cigarettes", " smoke daily, 10 or more cigarettes")))
 
 
-## continuous outcome variable Bmi
+## continuous otcome variable Bmi
 # height in cm
 describe(ESS$height)
 table(ESS$height)
@@ -59,37 +61,65 @@ ESS <- mutate(ESS, BMI = weighta/(height^2))
 describe(ESS$BMI)
 table(ESS$BMI)
 
+# Leave NA out
+ESS_clean <- ESS |>
+  select(BMI, dosprt, alcwk, cgtsmok) |>
+  na.omit()
+
 # Scatterplots and correlation tests for dosprt
-ggplot(ESS, aes(x = dosprt, y = BMI)) +
+ggplot(ESS_clean, aes(x = dosprt, y = BMI)) +
 	geom_jitter()
 
-cor.test(ESS$dosprt, ESS$BMI)
+cor.test(ESS_clean$dosprt, ESS_clean$BMI)
 
 # Scatterplots and correlation tests for alcwk
-ggplot(ESS, aes(x = alcwk, y = BMI)) +
+ggplot(ESS_clean, aes(x = alcwk, y = BMI)) +
 	geom_point()
 
-cor.test(ESS$alcwk, ESS$BMI)	
+cor.test(ESS_clean$alcwk, ESS_clean$BMI)	
 
 # Scatterplots and correlation of the continuous predictors
-ggplot(ESS, aes(x = dosprt, y = alcwk)) +
+ggplot(ESS_clean, aes(x = dosprt, y = alcwk)) +
 	geom_jitter()
 
-cor.test(ESS$dosprt, ESS$alcwk)
+cor.test(ESS_clean$dosprt, ESS_clean$alcwk)
 
 # boxplot and group means for cgtsmk
-ggplot(ESS, aes(x = cgtsmok, y = BMI)) +
+ggplot(ESS_clean, aes(x = cgtsmok, y = BMI)) +
 	geom_boxplot()
 
+# 1. Regression with sport
+fit1 <- lm(BMI ~ dosprt, data = ESS_clean)
 
+# 2. Add alcohol 
+fit2 <- lm(BMI ~ dosprt + alcwk, data = ESS_clean)
 
-# starting with simple linear regression
-BMI_model1 <- lm(formula = BMI ~ alcwk, data = ESS)
-summary(BMI_model1)
+# 3. Add smoking 
+fit3 <- lm(BMI ~ dosprt + alcwk + cgtsmok, data = ESS_clean)
 
-BMI_model2 <- lm(formula = BMI ~ dosprt, data = ESS)
-summary(BMI_model2)
+# 4. Add interaction between sport and alcohol (moderation)
+fit4 <- lm(BMI ~ dosprt * alcwk + cgtsmok, data = ESS_clean)
 
-BMI_model3 <- lm(formula = BMI ~ cgtsmok, data = ESS)
-summary(BMI_model3)
+# Compare models
+anova(fit1, fit2, fit3, fit4)
+AIC(fit1, fit2, fit3, fit4)
+BIC(fit1, fit2, fit3, fit4)
 
+# Verschil in verklaarde variantie (Delta R^2)
+summary(fit2)$r.squared - summary(fit1)$r.squared
+summary(fit3)$r.squared - summary(fit2)$r.squared
+summary(fit4)$r.squared - summary(fit3)$r.squared
+
+# Table results of model 3
+tidy(fit3, conf.int = TRUE) |>
+  mutate(term = recode(term,
+    "(Intercept)" = "Intercept",
+    "dosprt" = "Days of sport per week",
+    "alcwk" = "Weekly alcohol (grams)",
+    "cgtsmokI have only smoked a few times" = "Smoked a few times",
+    "cgtsmokI don’t smoke now but I used to" = "Former smoker",
+    "cgtsmokI smoke but not every day" = "Non-daily smoker",
+    "cgtsmokI smoke daily, 9 or fewer cigarettes" = "Daily smoker (≤ 9 cig.)",
+    "cgtsmok smoke daily, 10 or more cigarettes" = "Daily smoker (≥ 10 cig.)"
+  )) |>
+  kable(digits = 3)
