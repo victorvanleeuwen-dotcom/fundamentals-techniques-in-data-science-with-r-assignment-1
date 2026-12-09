@@ -110,16 +110,17 @@ summary(fit2)$r.squared - summary(fit1)$r.squared
 summary(fit3)$r.squared - summary(fit2)$r.squared
 summary(fit4)$r.squared - summary(fit3)$r.squared
 
-# Table results of model 3
-tidy(fit3, conf.int = TRUE) |>
-  mutate(term = recode(term,
-    "(Intercept)" = "Intercept",
-    "dosprt" = "Days of sport per week",
-    "alcwk" = "Weekly alcohol (grams)",
-    "cgtsmokI have only smoked a few times" = "Smoked a few times",
-    "cgtsmokI don’t smoke now but I used to" = "Former smoker",
-    "cgtsmokI smoke but not every day" = "Non-daily smoker",
-    "cgtsmokI smoke daily, 9 or fewer cigarettes" = "Daily smoker (≤ 9 cig.)",
-    "cgtsmok smoke daily, 10 or more cigarettes" = "Daily smoker (≥ 10 cig.)"
-  )) |>
-  kable(digits = 3)
+# Table results of model 4
+tidy(fit4, conf.int = TRUE) |>
+	mutate(term = recode(term,
+				"(Intercept)" = "Intercept",
+				"dosprt" = "Days of sport per week",
+				"alcwk" = "Weekly alcohol (grams)",
+				"cgtsmokI have only smoked a few times" = "Smoked a few times",
+				"cgtsmokI don’t smoke now but I used to" = "Former smoker",
+				"cgtsmokI smoke but not every day" = "Non-daily smoker",
+				"cgtsmokI smoke daily, 9 or fewer cigarettes" = "Daily smoker (≤ 9 cig.)",
+				"cgtsmok smoke daily, 10 or more cigarettes" = "Daily smoker (≥ 10 cig.)",
+				"dosprt:alcwk" = "Sport × Alcohol"
+	)) |>
+	kable(digits = 3)
