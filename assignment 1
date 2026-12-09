@@ -114,8 +114,8 @@ summary(fit4)$r.squared - summary(fit3)$r.squared
 tidy(fit4, conf.int = TRUE) |>
 	mutate(term = recode(term,
 				"(Intercept)" = "Intercept",
-				"dosprt" = "Days of sport per week",
-				"alcwk" = "Weekly alcohol (grams)",
+				"dosprt" = "Active days in last 7 days",
+				"alcwk" = "Alcohol, last weekday + weekend day (grams)",
 				"cgtsmokI have only smoked a few times" = "Smoked a few times",
 				"cgtsmokI don’t smoke now but I used to" = "Former smoker",
 				"cgtsmokI smoke but not every day" = "Non-daily smoker",
