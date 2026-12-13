@@ -5,17 +5,16 @@ output:
     self_contained: true
 ---
 
+**Loading in the clean data**
 
-
-Loading in the clean data
-
-{r}
+```{r}
 library(dplyr)
 library(haven)
 library(psych)
 library(ggplot2)
 library(broom)
 library(knitr)
+library(gridExtra)
 
 dataDir <- "Data"
 outDir  <- "output"
@@ -73,16 +72,11 @@ ESS_clean <- ESS |>
 	na.omit()
 
 
+```
 
+## Descriptives of the dataset
 
-
-
-
-
-
-Descriptives of the dataset
-
-Descriptive statistics
+**Descriptive statistics**
 
 To get information on the continuous variables we created a table using a data frame which summarizes all the important information of our variables; BMI, Physical activity and alcohol consumption. Data was gathered of the mean, standard deviation, minimums, maximums and the number of observations for each variable.
 
@@ -90,7 +84,7 @@ We used the "kable" function to neatly structure and label the table (GeeksforGe
 
 For the categorical variable, smoking behavior, we constructed a frequency table illustrating how much each smoking category is chosen by the respondents. As a mean and standard deviation would not provide helpful information for categorical variables.
 
-{r}
+```{r}
 # Descriptive statistics of continuous variables
 descriptive_table <- data.frame(
 	Variable = c("BMI", "Physical activity", "Alcohol consumption"),
@@ -127,24 +121,23 @@ table(ESS_clean$cgtsmok)
 
 
 
+```
 
-The output shows a total of 1324 observations in the clean dataset for all variables. 
+The output shows a total of 1324 observations in the clean dataset for all variables.
 
-BMI: the average BMI is 25.26 with a standard deviation of 4.03% meaning that most scores are fairly close to the mean. The BMI ranges from 16.12 to 39.75. 
+BMI: the average BMI is 25.26 with a standard deviation of 4.03 meaning that most scores are fairly close to the mean. The BMI ranges from 16.12 to 39.75.
 
-Physical activity: the average is 4.08 days with a standard deviation of 2.39%, this indicates that all data is close to the mean. It ranges from 0 to 7 days, which was expected as there are 0 to 7 days in a week.
+Physical activity: the average is 4.08 days with a standard deviation of 2.39 days, this indicates that all data is close to the mean. It ranges from 0 to 7 days, which was expected as there are 0 to 7 days in a week.
 
-Alcohol consumption: the average is 50.70 grams in a week with a standard deviation of 52.24%, so the answers of respondents differ a lot from the mean. This is also seen in the range from 0 to 722 grams.
+Alcohol consumption: the average is 50.70 grams in a week with a standard deviation of 52.24, so the answers of respondents differ a lot from the mean. This is also seen in the range from 0 to 722 grams.
 
-Smoking behavior: the frequency table shows that the biggest groups are respondents who have never smoked, 496 respondents, or have smoked in the past, 444 respondents. There are 183 people who have smoked a few times and the smallest groups are people who do smoke more often. 
+Smoking behavior: the frequency table shows that the biggest groups are respondents who have never smoked, 496 respondents, or have smoked in the past, 444 respondents. There are 183 people who have smoked a few times and the smallest groups are people who do smoke more often.
 
+**Barplot for the categorical variable**
 
+To make the categorical variable easier to read, we also constructed a barplot for smoking behaviour.
 
-Barplot for the categorical variable
-
-To make the categorical variable easier to read, we also constructed a barplot for smoking behaviour. 
-
-{r}
+```{r}
 ggplot(ESS_clean, aes(x = cgtsmok)) +
 	geom_bar() +
 	labs(
@@ -155,16 +148,15 @@ ggplot(ESS_clean, aes(x = cgtsmok)) +
 	theme(
 		axis.text.x = element_text(angle = 25, hjust = 1)
 	)
+```
 
 The barplot cleary illustrates the size differences between the groups, with the respondents who do not smoke taking up a large amount of the distribution.
 
+**Histograms for the continuous variables**
 
+For the continuous variables, alcohol consumption, physical activity and BMI, we created histograms to show the distribution of the observations. We adjusted the binwidth so the shape and spread of the distribution is visible.
 
-Histograms for the continuous variables
-
-For the continuous variables, alcohol consumption, physical activity and BMI, we created histograms to show the distribution of the observations. We adjusted the binwidth so the shape and spread of the distribution is visible. 
-
-{r}
+```{r}
 ggplot(ESS_clean, aes(x = alcwk)) +
 	geom_histogram(binwidth=15) +
 	labs(
@@ -172,10 +164,11 @@ ggplot(ESS_clean, aes(x = alcwk)) +
 		x = "Alcohol consumption",
 		y = "Frequency"
 	)
+```
 
 The histogram of alcohol consumption is right-skewed, most observations are of low alcohol consumption with a few high outliers of high consumption. So the alcohol consumption varies relatively much between the different respondents.
 
-{r}
+```{r}
 ggplot(ESS_clean, aes(x = dosprt)) +
 	geom_histogram(binwidth = 1) +
 	labs(
@@ -183,10 +176,11 @@ ggplot(ESS_clean, aes(x = dosprt)) +
 		x = "Days of exercise per week",
 		y = "Frequency"
 	)
+```
 
-The histogram of physical activity is more left-skewed, with most respondents exercising every day. The rest of the respondents are distributed fairly even across the different amount of days. 
+The histogram of physical activity is more left-skewed, with most respondents exercising every day. The rest of the respondents are distributed fairly even across the different amount of days.
 
-{r}
+```{r}
 ggplot(ESS_clean, aes(x = BMI)) +
 	geom_histogram(binwidth=1) +
 	labs(
@@ -194,31 +188,29 @@ ggplot(ESS_clean, aes(x = BMI)) +
 		x = "BMI",
 		y = "Frequency"
 	)
+```
 
 The histogram for BMI has a normal distribution as seen by the bell-shape. Most observations occur between 20 and 27 which makes the distribution slightly right-skewed as there are less higher observations of BMI.
 
-
-
-Correlation between continuous variables
+**Correlation between continuous variables**
 
 To check for correlations between the continuous variables we made a correlation table illustrating the linear relationships. In the table, 1 stands for perfect correlation and 0 for no correlation.
 
-{r}
+```{r}
 cor(
 	ESS_clean[, c("BMI", "dosprt", "alcwk")],
 	use = "complete.obs"
 ) %>%
 	round(4)
+```
 
 As seen in the table the correlation between physical activity and BMI is -0.0555 and between alcohol consumption and BMI is -0.0211. Both show small negative correlations, as they are this close to zero we could conclude that there is almost no linear relationship between the variables and BMI.
 
-
-
-Scatterplots of continuous variables
+**Scatterplots of continuous variables**
 
 The effect of the continuous variables on each other were distributed with scatterplots. There is also a line added highlighting the trend of the data.
 
-{r}
+```{r}
 ggplot(ESS_clean, aes(x = dosprt, y = BMI)) +
 	geom_jitter() +
 	geom_smooth(method = "lm") +
@@ -227,12 +219,11 @@ ggplot(ESS_clean, aes(x = dosprt, y = BMI)) +
 		x = "Days of exercise per week",
 		y = "BMI"
 	)
+```
 
 The scatterplot shows the relationship between the days of exercise per week and the BMI. The same result comes out as with the correlation table already, there is a weak negative relationship. This causes the regression line to be almost horizontal and observations being spread out over the plot. So physical activity is not strongly connected to BMI.
 
-
-
-{r}
+```{r}
 ggplot(ESS_clean, aes(x = alcwk, y = BMI)) +
 	geom_point() +
 	geom_smooth(method = "lm") +
@@ -241,12 +232,11 @@ ggplot(ESS_clean, aes(x = alcwk, y = BMI)) +
 		x = "Alcohol consumption",
 		y = "BMI"
 	)
+```
 
 The scatterplot shows the relationship between the amount of alcohol last consumed and the BMI. This also highlights the same result as with the correlation table already, a weak negative relationship. The regression line is almost horizontal again. So alcohol consumption is not strongly connected to BMI.
 
-
-
-{r}
+```{r}
 ggplot(ESS_clean, aes(x = dosprt, y = alcwk)) +
 	geom_jitter() +
 	geom_smooth(method = "lm") +
@@ -255,16 +245,15 @@ ggplot(ESS_clean, aes(x = dosprt, y = alcwk)) +
 		x = "Days of exercise per week",
 		y = "Alcohol consumption"
 	)
+```
 
 The scatterplot between days of exercise per week and alcohol consumption also shows no clear linear relationship. The line is almost horizontal, which is also seen in the correlation table, as the correlation between the two variables is almost 0. We can assume that the days of exercise per week are not associated with the alcohol consumption.
 
-
-
-Boxplot for categorical variable
+**Boxplot for categorical variable**
 
 For the categorial variable, the effect of smoking behaviour on BMI is distributed with a boxplot. This compares the BMI to the different categories of smoking behaviour.
 
-{r}
+```{r}
 ggplot(ESS_clean, aes(x = cgtsmok, y = BMI)) +
 	geom_boxplot() +
 	labs(
@@ -275,18 +264,120 @@ ggplot(ESS_clean, aes(x = cgtsmok, y = BMI)) +
 	theme(
 		axis.text.x = element_text(angle = 25, hjust = 1)
 	)
+```
 
-The median BMI values are mostly the same across the different categories, but it is slightly higher for respondents who used to smoke or who smoke 10 or more cigarettes a day and slightly lower for respondents who smoke 9 or fewer cigarettes a day. 
+The median BMI values are mostly the same across the different categories, but it is slightly higher for respondents who used to smoke or who smoke 10 or more cigarettes a day and slightly lower for respondents who smoke 9 or fewer cigarettes a day.
 
 The spread of the BMI is also quite similar across the categories, with a few higher outliers being visible in the boxplot. In general, the boxplot does not highlight strong differences across the categories of smoking behaviour.
 
+**(Loading in data for the observed vs predicted plots)**
 
+```{r}
+# 1. Regression with sport
+fit1 <- lm(BMI ~ dosprt, data = ESS_clean)
 
-Sources
+# 2. Add alcohol 
+fit2 <- lm(BMI ~ dosprt + alcwk, data = ESS_clean)
 
-https://www.geeksforgeeks.org/r-language/kable-method-in-r/
+# 3. Add smoking 
+fit3 <- lm(BMI ~ dosprt + alcwk + cgtsmok, data = ESS_clean)
 
+# 4. Add interaction between sport and alcohol (moderation)
+fit4 <- lm(BMI ~ dosprt * alcwk + cgtsmok, data = ESS_clean)
 
+# Compare models
+anova(fit1, fit2, fit3, fit4)
+AIC(fit1, fit2, fit3, fit4)
+BIC(fit1, fit2, fit3, fit4)
 
+# Verschil in verklaarde variantie (Delta R^2)
+summary(fit2)$r.squared - summary(fit1)$r.squared
+summary(fit3)$r.squared - summary(fit2)$r.squared
+summary(fit4)$r.squared - summary(fit3)$r.squared
 
+# Table results of model 3
+tidy(fit3, conf.int = TRUE) |>
+	mutate(term = recode(term,
+											 "(Intercept)" = "Intercept",
+											 "dosprt" = "Days of sport per week",
+											 "alcwk" = "Weekly alcohol (grams)",
+											 "cgtsmokI have only smoked a few times" = "Smoked a few times",
+											 "cgtsmokI don’t smoke now but I used to" = "Former smoker",
+											 "cgtsmokI smoke but not every day" = "Non-daily smoker",
+											 "cgtsmokI smoke daily, 9 or fewer cigarettes" = "Daily smoker (≤ 9 cig.)",
+											 "cgtsmok smoke daily, 10 or more cigarettes" = "Daily smoker (≥ 10 cig.)"
+	)) |>
+	kable(digits = 3)
 
+fit3 %>%
+	plot(2)
+
+```
+
+**Observes vs predicted plots (last part of model estimation)**
+
+The observed vs predicted plots were made to show the differences between observed and predicted values of BMI.
+
+```{r}
+predvals1 <- cbind(ESS_clean$BMI, fit1$fitted.values)
+colnames(predvals1) <- c("observed", "predicted")
+predvals1 <- as.data.frame(predvals1)
+
+obspred1 <- ggplot(data = predvals1, aes(x = observed, y = predicted)) +
+	geom_segment(aes(xend = observed, yend = observed), col = "red") +
+	geom_abline(slope = 1, intercept = 0, col = "blue") +
+	geom_point() +
+	ggtitle("Observed vs. Predicted - model 1")
+```
+
+```{r}
+predvals2 <- cbind(ESS_clean$BMI, fit2$fitted.values)
+colnames(predvals2) <- c("observed", "predicted")
+predvals2 <- as.data.frame(predvals2)
+
+obspred2 <- ggplot(data = predvals2, aes(x = observed, y = predicted)) +
+	geom_segment(aes(xend = observed, yend = observed), col = "red") +
+	geom_abline(slope = 1, intercept = 0, col = "blue") +
+	geom_point() +
+	ggtitle("Observed vs. Predicted - model 2")
+```
+
+```{r}
+predvals3 <- cbind(ESS_clean$BMI, fit3$fitted.values)
+colnames(predvals3) <- c("observed", "predicted")
+predvals3 <- as.data.frame(predvals3)
+
+obspred3 <- ggplot(data = predvals3, aes(x = observed, y = predicted)) +
+	geom_segment(aes(xend = observed, yend = observed), col = "red") +
+	geom_abline(slope = 1, intercept = 0, col = "blue") +
+	geom_point() +
+	ggtitle("Observed vs. Predicted - model 3")
+```
+
+```{r}
+predvals4 <- cbind(ESS_clean$BMI, fit4$fitted.values)
+colnames(predvals4) <- c("observed", "predicted")
+predvals4 <- as.data.frame(predvals4)
+
+obspred4 <- ggplot(data = predvals4, aes(x = observed, y = predicted)) +
+	geom_segment(aes(xend = observed, yend = observed), col = "red") +
+	geom_abline(slope = 1, intercept = 0, col = "blue") +
+	geom_point() +
+	ggtitle("Observed vs. Predicted - model 4")
+```
+
+Using "grid.arrange" to easily compare the four models.
+
+```{r}
+grid.arrange(obspred1, obspred2, obspred3, obspred4, ncol = 2)
+```
+
+We used the observed vs predicted plots to evaluate how well the four regression models predict the BMI. The blue line in the plots illustrates the perfect predictions, where the predicted BMI is equal to the observed BMI. The red lines show the differences between the actual and predicted values, also called the residuals.
+
+Across all four models, we can conclude that the predicted BMI values are around 25–26, the observed BMI values shows a good deal of variation. This indicates that the models do not predict the differences in BMI between the respondents.
+
+Adding alcohol consumption, smoking behaviour and the interaction between physical activity and alcohol consumption does not improve the accuracy of the models. On the whole, the plots of all four models do not offer a lot of predictive power.
+
+## **Sources**
+
+<https://www.geeksforgeeks.org/r-language/kable-method-in-r/>
