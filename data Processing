@@ -1,0 +1,52 @@
+We load in the data from the European Social Survey and filter the data so that only the dutch respondents are selected for this analysis
+
+{r}
+dataDir <- "Data"
+outDir  <- "output"
+figDir  <- "figures"
+
+ESS <- here::here(dataDir, "ESS11e04_2.csv") |>
+	read.csv() |>
+	filter(cntry == "NL")
+
+Data processing
+
+For the analysis we will be using the following variables alcwk, which is an approximation of how much a person drinks in one week. Dosprt, which is measures how many days a person does physical activities in a week. Cgtsmok, which is a categorical variable that measures how much a respondent smokes in a week, and BMI which is the respondents BMI.
+
+The first continuous predictor variable is the amount of alcohol a person consumed was measured with two variables in the ESS dataset: one for “grams of alcohol last time drinking on a weekday, Monday to Thursday” (alcwkdy), and “Grams alcohol, last time drinking on a weekend day, Friday to Sunday”(alcwknd); these variables were combined to create a variable that measures how many grams of alcohol a respondent drank in a full week (alcwk). We used this variable for this analysis as it was the only continuous variable that measured alcohol consumption in this data set.
+
+{r}
+# recoding the alcwk variable
+ESS <- mutate(ESS,
+							alcwkdy = if_else(alcwkdy == 6666, 0, if_else(alcwkdy %in% c(7777, 8888, 9999), NA_real_, alcwkdy)), # recoding the missing value codes into missings
+							alcwknd = if_else(alcwknd == 6666, 0, if_else(alcwknd %in% c(7777, 8888, 9999), NA_real_, alcwknd))) # recoding the missing value codes into missings
+
+ESS <- mutate(ESS, alcwk = alcwkdy + alcwknd) # adding the two aclcohol variables together so that they now measure what a respondent dank in a week
+
+The next continuous predictor variable is the amount of exercise a person does in a week (dosprt) ranging from 1 to 7 days a week. Event hough this variable only has a maximum of 7 we treat this as a continuous variable as the gap between 1 and 2 is the same as 4 and 5.
+
+{r}
+# recoding the cgtsmok variable
+ESS <- mutate(ESS, dosprt = if_else(dosprt %in% c(77, 88, 99), NA_real_, dosprt)) # recoding the missing value codes into missings
+
+The categorical variable chosen for this analysis is a variable about cigarette smoking behaviour (cgtsmok); in this question, the respondent was asked “Which of the descriptions on this card best describes your smoking behaviour?”,  with the categories: (1) I smoke daily, 10 or more cigarettes; (2) I smoke daily, 9 or fewer cigarettes; (3) I smoke but not every day; (4) I don’t smoke now, but I used to; (5) I have only smoked a few times; (6) I have never smoked. This variable was recoded so that 1 means a person has never smoked and 6 means a person smokes daily.
+
+{r}
+# recoding the cgtsmok variable 
+ESS <- mutate(ESS,
+							cgtsmok = if_else(cgtsmok %in% c(7, 8, 9), NA_real_, cgtsmok), # recoding the missing value codes into missings
+							cgtsmok = factor(cgtsmok, levels = c(6, 5, 4, 3, 2, 1), labels = c("i have never smoked", "I have only smoked a few times", "I don’t smoke now but I used to", "I smoke but not every day", "I smoke daily, 9 or fewer cigarettes", " smoke daily, 10 or more cigarettes"))) # transforming the variable into a factor 
+
+Finally for our continuous outcome variable we chose BMI this variable was constructed by dividing the respondent's weight (kg) by their height (m) squared.
+
+{r}
+# recoding the height variable
+ESS <- mutate(ESS, 
+							height = if_else(height %in% c(777, 888, 999), NA_real_, height), # recoding the missing value codes into missings
+							height = height/100) # deviding by 100 so that we get height in meters
+
+# recoding the weight variable
+ESS <- mutate(ESS, weighta = if_else(weighta %in% c(777, 888, 999), NA_real_, weighta)) # recoding the missing value codes into missings
+
+# creating the BMI variable
+ESS <- mutate(ESS, BMI = weighta/(height^2))
