@@ -1,3 +1,15 @@
+library(dplyr)
+library(haven)
+library(psych)
+library(ggplot2)
+library(broom)
+library(knitr)
+library(tidyr)
+library(magrittr)
+library(ggplot2) 
+library(regclass)
+library(MASS)
+
 Model assumptions
 
 linearity
