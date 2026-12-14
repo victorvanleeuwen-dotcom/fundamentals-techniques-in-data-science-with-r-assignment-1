@@ -87,3 +87,7 @@ plot(fit4, 2)
 
 In the plot above can be seen that the error term follow the ideal line closely for most of the line. At the end there is a group of error terms that are slightly skewed from the perfect line. 
 This could be an indicator for potential outliers, however this deviation is not strong enough to conclude that the assumption is violated
+
+references
+University of Massachusetts. (n.d.). R for Normal Theory Regression, https://people.umass.edu/biostat690c/pdf/9.%20%20R%20for%20Normal%20Theory%20Regression%202020.pdf
+
