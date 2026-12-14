@@ -1,0 +1,77 @@
+Model assumptions
+
+linearity
+
+The first assumption that has to be checked is the assumption of linearity, this is done by creating scatter plots where all the predictor variables will be plotted in a scatter plot with the outcome variable BMI.
+
+{r}
+# linear relation alcwk and BMI
+ggplot(ESS_clean, 
+			 aes(x = alcwk, y = BMI )) +
+	geom_point() +
+	geom_smooth(se = FALSE) +
+	ggtitle("Linear relation") +
+	xlab("Alcohol consumption in a week") +
+	ylab("BMI")
+
+# linear relation dosprt and BMI
+ggplot(ESS_clean, 
+			 aes(x = as.numeric(dosprt), y = BMI )) +
+	geom_jitter() +
+	geom_smooth(method = "loess", se = FALSE) +
+	geom_smooth(method = "lm", se = FALSE, colour = "red")
+ggtitle("Linear relation") +
+	xlab("Exercise") +
+	ylab("BMI")
+
+# linear relation cgtsmok and BMI
+ggplot(ESS_clean, 
+			 aes(x = cgtsmok, y = BMI )) +
+	geom_point() +
+	geom_smooth(se = FALSE) +
+	ggtitle("Linear relation") +
+	xlab("smoking cigarettes") +
+	ylab("BMI")
+
+In the first plot the relation between BMI and the alcohol consumption in a week can be seen, the line has a slight downwards linear slope which matches the results from the model. 
+As can be seen in the seccond plot two lines were drawn as it is not possible because of how the variable was structured so another method was used (University of Massachussets, n.d). 
+With this method a smooth line is drawn with the loess method and is than compared to the lm line. In this plot it can be seen that the loess line closely follows the lm line,
+this provides evidence that the assumption of linearity is satisfied for this relation.
+Finally the relation between BMI and the categorical smoking variable was plotted there is however no line in this plot as it is not possible to check for linearity with categorical variables
+
+Predictor matrix full rank
+
+The predictor matrix full rank assumption states that the number of observations is higher than the predictors in the model. 
+This assumption is met as the number of observations is 1615 and the number of predictors is 3. 
+The second part of this assumption is that the predictors do not have high correlations (multicollinearity). This was checked with the variance inflation factor (VIF)
+
+{r}
+# checking VIF scores fro final model
+fit4 %>%
+	VIF
+
+As can be seen the VIF scores of the predictors in the model are not very high with none of the variables approaching 10 which indicates high multicollinearity. 
+This means that the predictor variables correlating is not a concern in the case of this model
+
+Constant finite error variance
+
+The next assumption is the assumption of constant finite error variance (homoscedasticity), this assumption states that the variance in the error terms of the model should be constant over all levels of predictors. 
+This can be checked by plotting the risiduals against the fitted values.
+
+{r}
+# checking homoscedasticity with a risuduals vs fitted plot
+plot(fit4, 1)
+
+In the plot can be seen that the red line has a slight deviation in the middle but is overall constant, the dots also have a constant variance as there are about the same amount of dot below and above the red line.
+This leads to the conclusion that the assumption of homscedasticity is not violated for the model, which means the errors are not biased, which reduces the chances of biased results
+
+Errors are normally distributed
+
+Finally is the assumption of normally distributed errors, winch states that the errors should be roughly normally distributed. This can be checked with a Q-Q plot
+
+{r}
+# cheking the distribution of errors with a Q-Q plot
+plot(fit4, 2)
+
+In the plot above can be seen that the error term follow the ideal line closely for most of the line. At the end there is a group of error terms that are slightly skewed from the perfect line. 
+This could be an indicator for potential outliers, however this deviation is not strong enough to conclude that the assumption is violated
